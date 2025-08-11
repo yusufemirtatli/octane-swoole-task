@@ -26,14 +26,11 @@ class PublishToRabbitMQJob implements ShouldQueue
     {
         Log::info("Publishing message to RabbitMQ (JOB)", ['correlation_id' => $this->message['correlation_id']]);
 
-        // messages_processed_total sayacını artır (manuel sayaç)
         $count = Cache::get('messages_processed_total', 0);
 
         $count++;
-        // 1 saat geçerli olacak şekilde cache'e koy
         Cache::put('messages_processed_total', $count, 3600);
 
-        // Son olarak Service B'nin /consume endpoint'ine HTTP POST isteği at
         $serviceBConsumeUrl = 'http://127.0.0.1:8000/api/consume';  // Burayı kendi ortamına göre değiştir
 
         try {

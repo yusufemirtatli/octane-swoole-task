@@ -28,23 +28,18 @@ class ConsumeRabbitMQMessageJob implements ShouldQueue
 
         Log::info('Service B - Processing message', ['correlation_id' => $correlationId]);
 
-        // messages_processed_total sayacını artır (manuel sayaç)
         $count = Cache::get('messages_processed_total', 0);
 
         $count++;
-        // 1 saat geçerli olacak şekilde cache'e koy
         Cache::put('messages_processed_total', $count, 3600);
 
 
-        // Aktif correlation_id'leri associative array olarak çek
         $activeIds = Cache::get('active_correlation_ids', []);
 
         if ($correlationId) {
-            // Correlation ID ile current timestamp'ı kaydet
             $activeIds[$correlationId] = now()->timestamp;
         }
 
-        // 1 saatten eski correlationId’leri temizle
         $expiration = now()->subHour()->timestamp;
         foreach ($activeIds as $id => $timestamp) {
             if ($timestamp < $expiration) {
@@ -52,10 +47,8 @@ class ConsumeRabbitMQMessageJob implements ShouldQueue
             }
         }
 
-        // Güncellenmiş array'i cache'e tekrar yaz (1 saat süreli)
         Cache::put('active_correlation_ids', $activeIds, 3600);
 
-        // İşlem bittiğinde /api/metrics endpoint'ine GET isteği at
         $metricsUrl = 'http://127.0.0.1:8000/api/metrics'; // Ortamına göre değiştir
 
         try {

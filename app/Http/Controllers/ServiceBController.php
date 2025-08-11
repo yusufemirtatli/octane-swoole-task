@@ -17,7 +17,6 @@ class ServiceBController extends Controller
 
         Log::info("Service B /consume called", ['correlation_id' => $correlationId]);
 
-        // ConsumeRabbitMQMessageJob'u dispatch et
         ConsumeRabbitMQMessageJob::dispatch([
             'correlation_id' => $correlationId,
             'payload' => $payload,
